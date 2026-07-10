@@ -1,0 +1,34 @@
+name: BuildersDream
+version: '${version}'
+main: pt.henrique.buildersdream.BuildersDream
+api-version: "1.21"
+description: Limited creative mode service — fly, haste, and building blocks for a timed duration.
+author: Henrique
+
+dependencies:
+  server:
+    MultiBank:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Vault:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    PlayerSettings:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    CombatLOG:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
+permissions:
+  buildersdream.use:
+    description: Allows purchasing and using BuildersDream services
+    default: true
+  buildersdream.admin:
+    description: Admin commands (reload, force-cancel, inspect)
+    default: op
+

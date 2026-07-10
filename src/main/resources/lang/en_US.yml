@@ -1,0 +1,113 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║              BuildersDream — English (en_US)                ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+prefix: "<dark_gray>[<gradient:#FFD700:#FFA500>Builder</gradient>]</dark_gray>"
+
+# ─── Service Messages ───
+service-purchased: "{prefix} <green>You purchased <white>{tier}</white> for <white>{price}</white>! Duration: <white>{duration}</white>.</green>"
+service-already-active: "{prefix} <yellow>You already have an active service.</yellow>"
+service-expired: "{prefix} <red>Your Builder's Dream service has expired. All creative items removed.</red>"
+service-paused: "{prefix} <yellow>Service paused. <white>{remaining}</white> remaining. Pauses left: <white>{pauses}</white>.</yellow>"
+service-resumed: "{prefix} <green>Service resumed! <white>{remaining}</white> remaining.</green>"
+service-cancelled: "{prefix} <gray>Service cancelled. No refund.</gray>"
+service-no-pauses: "{prefix} <red>No pauses remaining (used <white>{max}</white>/<white>{max}</white>).</red>"
+service-not-active: "{prefix} <red>You don't have an active service.</red>"
+service-fly-enabled: "{prefix} <green>Fly enabled!</green>"
+service-fly-disabled-combat: "{prefix} <red>⚔ Fly disabled — you are in combat!</red>"
+service-fly-cooldown: "{prefix} <yellow>Fly will re-enable in <white>{time}s</white> after combat ends.</yellow>"
+service-fly-restored: "{prefix} <green>Fly re-enabled! Combat cooldown complete.</green>"
+service-not-enough-money: "{prefix} <red>You need <white>{price}</white> but you have <white>{balance}</white>.</red>"
+service-timer: "{prefix} <gray>Time remaining: <white>{remaining}</white>.</gray>"
+service-expiry-warning: "{prefix} <red>⚠ Warning: Your service expires in <white>{remaining}</white>!</red>"
+service-blocks-shortcut: "{prefix} <gray>» <click:run_command:'/builder blocks'><hover:show_text:'<gray>Open the block picker'><gold><underlined>Click here to pick blocks</underlined></gold></hover></click> «</gray>"
+
+# ─── Menu Item (block shortcut) ───
+menu-item-name: "<gradient:#FFD700:#FFA500>✦ Builder's Dream</gradient>"
+menu-item-lore: "<gray>Right-click to pick blocks."
+
+# ─── Item Protection ───
+item-cannot-drop: "{prefix} <red>You cannot drop creative items.</red>"
+item-cannot-move: "{prefix} <red>You cannot move creative items to containers.</red>"
+item-cannot-ender: "{prefix} <red>You cannot open your Ender Chest during a creative service.</red>"
+item-cannot-use: "{prefix} <red>Creative items can't be used like that.</red>"
+
+# ─── Block Protection ───
+block-no-drops: "{prefix} <gray>Blocks don't drop items during your creative service.</gray>"
+
+# ─── GUI ───
+gui-menu-title: "<dark_gray>✧ Builder's Dream"
+gui-creative-buy: "<green>⚒ Buy Creative Mode"
+gui-creative-buy-lore: "<gray>Fly + Haste + Building Blocks\n<gray>Duration: <white>{duration}</white>\n<gray>Cost: <white>{price}</white>"
+gui-fly-buy: "<aqua>✦ Buy Fly-Only"
+gui-fly-buy-lore: "<gray>Fly only — no blocks or haste\n<gray>Duration: <white>{duration}</white>\n<gray>Cost: <white>{price}</white>"
+gui-open-blocks: "<yellow>⚒ Open Block Picker"
+gui-open-blocks-lore: "<gray>Browse building blocks by category."
+gui-pause: "<yellow>⏸ Pause Service"
+gui-pause-lore: "<gray>Pauses left: <white>{pauses}</white>\n<gray>Time remaining: <white>{remaining}</white>"
+gui-resume: "<green>▶ Resume Service"
+gui-resume-lore: "<gray>Time remaining: <white>{remaining}</white>"
+gui-cancel: "<red>✕ Cancel Service"
+gui-cancel-lore: "<gray>Cancel your service.\n<red>No refund!</red>"
+gui-status: "<white>ℹ Service Status"
+gui-status-lore: "<gray>Tier: <white>{tier}</white>\n<gray>Remaining: <white>{remaining}</white>\n<gray>Pauses used: <white>{pauses_used}</white>/<white>{pauses_max}</white>\n<gray>State: <white>{state}</white>"
+gui-close: "<red>Close"
+gui-back: "<gray>← Back"
+gui-next-page: "<yellow>Next Page →"
+gui-prev-page: "<yellow>← Previous Page"
+gui-search: "<aqua>⌕ Search Blocks"
+gui-search-lore: "<gray>Click, then type a block name in chat.\n<gray>Like the creative-mode search bar."
+gui-search-title: "<dark_gray>⌕ {query}"
+gui-trash: "<red>⊘ Delete Items"
+gui-trash-lore: "<gray>Drag a creative item here to delete it.\n<gray>Shift-click to delete ALL creative items."
+gui-recent-lore: "<gray>Recently picked.\n<yellow>Click to get this block again."
+gui-recent-empty: "<gray>Recent Blocks"
+gui-recent-empty-lore: "<gray>Blocks you pick from the menu\n<gray>show up here for quick access."
+gui-picker-title: "<dark_gray>✧ Builder's Blocks"
+gui-confirm-title: "<dark_gray>✧ Confirm Purchase"
+gui-confirm-info-lore: "<gray>Duration: <white>{duration}</white>\n<gray>Cost: <white>{price}</white>"
+gui-confirm-yes: "<green>✔ Confirm Purchase"
+gui-confirm-yes-lore: "<gray>Buy <white>{tier}</white> for <white>{price}</white>."
+gui-confirm-no: "<red>✕ Go Back"
+gui-confirm-no-lore: "<gray>Return without buying."
+
+# ─── Search & Delete ───
+search-prompt: "{prefix} <gray>Type a block name in chat to search (or <white>cancel</white>).</gray>"
+search-cancelled: "{prefix} <gray>Search cancelled.</gray>"
+search-no-results: "{prefix} <red>No blocks found for <white>{query}</white>.</red>"
+item-deleted: "{prefix} <gray>Item deleted.</gray>"
+items-deleted-all: "{prefix} <gray>Deleted <white>{count}</white> creative item(s).</gray>"
+
+# ─── Categories ───
+# No pictographs here — the slot's item icon already carries the visual, and
+# emoji codepoints outside the BMP render as missing-glyph boxes in Minecraft.
+category-wood: "<yellow>Wood & Planks"
+category-stone: "<gray>Stone & Bricks"
+category-concrete: "<white>Concrete & Terracotta"
+category-glass: "<aqua>Glass & Panes"
+category-wool: "<light_purple>Wool & Carpet"
+category-nature: "<green>Nature & Terrain"
+category-decoration: "<gold>Decoration"
+category-stairs-slabs: "<yellow>Stairs & Slabs"
+category-fences-walls: "<gray>Fences & Walls"
+category-doors: "<white>Doors & Trapdoors"
+category-redstone: "<red>Redstone (no hoppers)"
+category-miscellaneous: "<gray>Miscellaneous"
+
+# ─── Admin ───
+admin-reload: "{prefix} <green>Configuration reloaded.</green>"
+admin-force-cancel: "{prefix} <green>Force-cancelled service for <white>{player}</white>.</green>"
+admin-inspect: "{prefix} <gray>Player <white>{player}</white>: Tier=<white>{tier}</white>, Remaining=<white>{remaining}</white>, Pauses=<white>{pauses}</white>, State=<white>{state}</white>.</gray>"
+admin-no-service: "{prefix} <gray><white>{player}</white> has no active service.</gray>"
+
+# ─── General ───
+no-permission: "{prefix} <red>No permission.</red>"
+player-only: "{prefix} <red>Players only.</red>"
+player-not-found: "{prefix} <red>Player not found.</red>"
+
+# ─── Display Names ───
+tier-creative: "Creative Mode"
+tier-fly-only: "Fly-Only"
+state-active: "Active"
+state-paused: "Paused"
+

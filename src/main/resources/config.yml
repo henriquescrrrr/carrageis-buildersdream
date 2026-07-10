@@ -1,0 +1,83 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║               BuildersDream Configuration                   ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+# Default language (used when PlayerSettings is not available).
+# Defaults to European Portuguese; en_US and fr_FR ship alongside.
+language: pt_PT
+
+# Debug mode — prints extra info to console
+debug: false
+
+# ─── Economy ───
+economy:
+  # "auto" = try MultiBank first, then Vault. Or force "multibank" / "vault"
+  mode: auto
+  priority: ["MultiBank", "Vault"]
+
+# ─── Service Tiers ───
+services:
+  creative:
+    enabled: true
+    cost: 50000.0
+    duration-hours: 3
+    max-pauses: 3
+    includes-fly: true
+    includes-haste: true
+    includes-blocks: true
+    haste-level: 70  # 70 gives near-instant break speed (creative feel). Configurable.
+  fly-only:
+    enabled: true
+    cost: 15000.0
+    duration-hours: 3
+    max-pauses: 3
+    includes-fly: true
+    includes-haste: false
+    includes-blocks: false
+
+# ─── Combat Settings ───
+combat:
+  # Seconds after combat ends before fly re-enables
+  clean-period-seconds: 60
+  # Cancel fall damage while fly is disabled due to combat (covers the forced descent
+  # from any altitude — immunity lasts the whole disabled window, not a fixed grace).
+  cancel-combat-fall-damage: true
+  # How long (seconds) a player stays "in combat" after the last hit when BuildersDream
+  # detects combat itself (combat with MOBS, and as a fail-safe for PvP). Each new hit
+  # refreshes this. Used in addition to CombatLOG's own PvP tag when CombatLOG is present.
+  tag-seconds: 10
+
+# ─── Block Settings ───
+blocks:
+  # While service is active, ALL blocks broken by the player drop nothing
+  # (prevents using fly+haste to farm resources).
+  # Blocks that STORE items (chests, shulker boxes, furnaces, barrels, pots...)
+  # are exempt: they always drop normally, so breaking your own shulker during
+  # a service can never destroy its contents.
+  suppress-all-drops: true
+  # Dream block stacks never run out while the service is active — they refill back
+  # to a full stack as you build. When false, the picker hands out a single stack
+  # that depletes normally.
+  infinite-blocks: true
+
+# ─── GUI Settings ───
+gui:
+  # Title for the block picker GUI
+  picker-title: "<dark_gray>✧ Builder's Blocks"
+  # Title for the main menu
+  menu-title: "<dark_gray>✧ Builder's Dream"
+  # Items per page in category view
+  items-per-page: 45
+
+# ─── Cleanup Settings ───
+# Note: dream items are ALWAYS stripped from death drops and from the inventory
+# of service-less players on join — those aren't configurable (turning them off
+# would allow laundering creative items into real ones).
+cleanup:
+  # Clean tagged items from Ender Chest on service expiry
+  clean-ender-chest: true
+
+# ─── Storage ───
+storage:
+  database: "buildersdream.db"
+

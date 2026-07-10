@@ -1,0 +1,113 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║           BuildersDream — Português (pt_PT)                 ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+prefix: "<dark_gray>[<gradient:#FFD700:#FFA500>Builder</gradient>]</dark_gray>"
+
+# ─── Mensagens de Serviço ───
+service-purchased: "{prefix} <green>Compraste <white>{tier}</white> por <white>{price}</white>! Duração: <white>{duration}</white>.</green>"
+service-already-active: "{prefix} <yellow>Já tens um serviço ativo.</yellow>"
+service-expired: "{prefix} <red>O teu serviço Builder's Dream expirou. Todos os itens criativos removidos.</red>"
+service-paused: "{prefix} <yellow>Serviço pausado. <white>{remaining}</white> restante. Pausas restantes: <white>{pauses}</white>.</yellow>"
+service-resumed: "{prefix} <green>Serviço retomado! <white>{remaining}</white> restante.</green>"
+service-cancelled: "{prefix} <gray>Serviço cancelado. Sem reembolso.</gray>"
+service-no-pauses: "{prefix} <red>Sem pausas restantes (usaste <white>{max}</white>/<white>{max}</white>).</red>"
+service-not-active: "{prefix} <red>Não tens um serviço ativo.</red>"
+service-fly-enabled: "{prefix} <green>Voo ativado!</green>"
+service-fly-disabled-combat: "{prefix} <red>⚔ Voo desativado — estás em combate!</red>"
+service-fly-cooldown: "{prefix} <yellow>O voo será reativado em <white>{time}s</white> após o combate.</yellow>"
+service-fly-restored: "{prefix} <green>Voo reativado! Período de segurança completo.</green>"
+service-not-enough-money: "{prefix} <red>Precisas de <white>{price}</white> mas tens <white>{balance}</white>.</red>"
+service-timer: "{prefix} <gray>Tempo restante: <white>{remaining}</white>.</gray>"
+service-expiry-warning: "{prefix} <red>⚠ Aviso: O teu serviço expira em <white>{remaining}</white>!</red>"
+service-blocks-shortcut: "{prefix} <gray>» <click:run_command:'/builder blocks'><hover:show_text:'<gray>Abrir o seletor de blocos'><gold><underlined>Clica aqui para escolher blocos</underlined></gold></hover></click> «</gray>"
+
+# ─── Item de Menu (atalho para os blocos) ───
+menu-item-name: "<gradient:#FFD700:#FFA500>✦ Builder's Dream</gradient>"
+menu-item-lore: "<gray>Clica com o botão direito para escolher blocos."
+
+# ─── Proteção de Itens ───
+item-cannot-drop: "{prefix} <red>Não podes largar itens criativos.</red>"
+item-cannot-move: "{prefix} <red>Não podes mover itens criativos para containers.</red>"
+item-cannot-ender: "{prefix} <red>Não podes abrir o Ender Chest durante um serviço criativo.</red>"
+item-cannot-use: "{prefix} <red>Não podes usar itens criativos dessa forma.</red>"
+
+# ─── Proteção de Blocos ───
+block-no-drops: "{prefix} <gray>Blocos não largam itens durante o teu serviço criativo.</gray>"
+
+# ─── GUI ───
+gui-menu-title: "<dark_gray>✧ Builder's Dream"
+gui-creative-buy: "<green>⚒ Comprar Modo Criativo"
+gui-creative-buy-lore: "<gray>Voo + Haste + Blocos de Construção\n<gray>Duração: <white>{duration}</white>\n<gray>Custo: <white>{price}</white>"
+gui-fly-buy: "<aqua>✦ Comprar Apenas Voo"
+gui-fly-buy-lore: "<gray>Apenas voo — sem blocos ou haste\n<gray>Duração: <white>{duration}</white>\n<gray>Custo: <white>{price}</white>"
+gui-open-blocks: "<yellow>⚒ Abrir Blocos"
+gui-open-blocks-lore: "<gray>Procurar blocos por categoria."
+gui-pause: "<yellow>⏸ Pausar Serviço"
+gui-pause-lore: "<gray>Pausas restantes: <white>{pauses}</white>\n<gray>Tempo restante: <white>{remaining}</white>"
+gui-resume: "<green>▶ Retomar Serviço"
+gui-resume-lore: "<gray>Tempo restante: <white>{remaining}</white>"
+gui-cancel: "<red>✕ Cancelar Serviço"
+gui-cancel-lore: "<gray>Cancela o teu serviço.\n<red>Sem reembolso!</red>"
+gui-status: "<white>ℹ Estado do Serviço"
+gui-status-lore: "<gray>Tier: <white>{tier}</white>\n<gray>Restante: <white>{remaining}</white>\n<gray>Pausas usadas: <white>{pauses_used}</white>/<white>{pauses_max}</white>\n<gray>Estado: <white>{state}</white>"
+gui-close: "<red>Fechar"
+gui-back: "<gray>← Voltar"
+gui-next-page: "<yellow>Próxima Página →"
+gui-prev-page: "<yellow>← Página Anterior"
+gui-search: "<aqua>⌕ Pesquisar Blocos"
+gui-search-lore: "<gray>Clica e escreve o nome de um bloco no chat.\n<gray>Como a barra de pesquisa do modo criativo."
+gui-search-title: "<dark_gray>⌕ {query}"
+gui-trash: "<red>⊘ Apagar Itens"
+gui-trash-lore: "<gray>Arrasta um item criativo para aqui para o apagar.\n<gray>Shift-clica para apagar TODOS os itens criativos."
+gui-recent-lore: "<gray>Escolhido recentemente.\n<yellow>Clica para obter este bloco outra vez."
+gui-recent-empty: "<gray>Blocos Recentes"
+gui-recent-empty-lore: "<gray>Os blocos que escolheres no menu\n<gray>aparecem aqui para acesso rápido."
+gui-picker-title: "<dark_gray>✧ Blocos do Builder"
+gui-confirm-title: "<dark_gray>✧ Confirmar Compra"
+gui-confirm-info-lore: "<gray>Duração: <white>{duration}</white>\n<gray>Custo: <white>{price}</white>"
+gui-confirm-yes: "<green>✔ Confirmar Compra"
+gui-confirm-yes-lore: "<gray>Comprar <white>{tier}</white> por <white>{price}</white>."
+gui-confirm-no: "<red>✕ Voltar"
+gui-confirm-no-lore: "<gray>Voltar sem comprar."
+
+# ─── Pesquisa e Apagar ───
+search-prompt: "{prefix} <gray>Escreve o nome de um bloco no chat para pesquisar (ou <white>cancel</white>).</gray>"
+search-cancelled: "{prefix} <gray>Pesquisa cancelada.</gray>"
+search-no-results: "{prefix} <red>Nenhum bloco encontrado para <white>{query}</white>.</red>"
+item-deleted: "{prefix} <gray>Item apagado.</gray>"
+items-deleted-all: "{prefix} <gray>Apagados <white>{count}</white> item(s) criativo(s).</gray>"
+
+# ─── Categorias ───
+# Sem pictogramas — o ícone do slot já dá o visual, e emojis fora do BMP
+# renderizam como caixas no Minecraft.
+category-wood: "<yellow>Madeira e Tábuas"
+category-stone: "<gray>Pedra e Tijolos"
+category-concrete: "<white>Betão e Terracotta"
+category-glass: "<aqua>Vidro e Painéis"
+category-wool: "<light_purple>Lã e Tapetes"
+category-nature: "<green>Natureza e Terreno"
+category-decoration: "<gold>Decoração"
+category-stairs-slabs: "<yellow>Escadas e Lajes"
+category-fences-walls: "<gray>Vedações e Muros"
+category-doors: "<white>Portas e Alçapões"
+category-redstone: "<red>Redstone (sem hoppers)"
+category-miscellaneous: "<gray>Diversos"
+
+# ─── Admin ───
+admin-reload: "{prefix} <green>Configuração recarregada.</green>"
+admin-force-cancel: "{prefix} <green>Serviço cancelado para <white>{player}</white>.</green>"
+admin-inspect: "{prefix} <gray>Jogador <white>{player}</white>: Tier=<white>{tier}</white>, Restante=<white>{remaining}</white>, Pausas=<white>{pauses}</white>, Estado=<white>{state}</white>.</gray>"
+admin-no-service: "{prefix} <gray><white>{player}</white> não tem serviço ativo.</gray>"
+
+# ─── Geral ───
+no-permission: "{prefix} <red>Sem permissão.</red>"
+player-only: "{prefix} <red>Apenas jogadores.</red>"
+player-not-found: "{prefix} <red>Jogador não encontrado.</red>"
+
+# ─── Nomes ───
+tier-creative: "Modo Criativo"
+tier-fly-only: "Apenas Voo"
+state-active: "Ativo"
+state-paused: "Pausado"
+
