@@ -1,5 +1,8 @@
 package pt.henrique.buildersdream;
 
+import org.bukkit.permissions.Permission;
+import org.bukkit.permissions.PermissionDefault;
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import pt.henrique.buildersdream.api.BuildersDreamApi;
@@ -50,6 +53,9 @@ public class BuildersDream extends JavaPlugin {
     @Override
     public void onEnable() {
         long start = System.currentTimeMillis();
+
+        // Paper ignores the permissions: block in paper-plugin.yml — register in code.
+        registerPermissions();
 
         // ────────────────────────────────────────────────
         // 1. Save default config
@@ -212,6 +218,20 @@ public class BuildersDream extends JavaPlugin {
 
     public BlockTracker getBlockTracker() {
         return blockTracker;
+    }
+
+    private void registerPermissions() {
+        PluginManager pm = getServer().getPluginManager();
+        registerPermission(pm, "buildersdream.use", PermissionDefault.TRUE,
+                "Allows purchasing and using BuildersDream services");
+        registerPermission(pm, "buildersdream.admin", PermissionDefault.OP,
+                "Admin commands (reload, force-cancel, inspect)");
+    }
+
+    private void registerPermission(PluginManager pm, String node,
+                                    PermissionDefault def, String description) {
+        if (pm.getPermission(node) != null) return; // already registered — leave it
+        pm.addPermission(new Permission(node, description, def));
     }
 }
 

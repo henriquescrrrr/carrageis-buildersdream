@@ -12,8 +12,8 @@ BuildersDream lets players purchase a timed "creative-lite" service: building bl
 
 | Tier | Default Cost | Fly | Haste | Blocks | Default Duration |
 |------|-------------|-----|-------|--------|-----------------|
-| **Creative** | $50,000 | ✅ | ✅ | ✅ Full block GUI | 3 hours |
-| **Fly-Only** | $15,000 | ✅ | ❌ | ❌ No blocks | 3 hours |
+| **Creative** | $50,000 | | | Full block GUI | 3 hours |
+| **Fly-Only** | $15,000 | | | No blocks | 3 hours |
 
 ### Core Functionality
 
@@ -35,41 +35,41 @@ BuildersDream lets players purchase a timed "creative-lite" service: building bl
 Every interaction with dream items and blocks is locked down:
 
 #### Item-level (PDC-tagged items):
-- ❌ Cannot be dropped
-- ❌ Cannot be moved to ANY container (chests, shulkers, furnaces, hoppers, barrels, etc.) — covers shift-click, direct clicks, number keys, offhand swap (F) and drags
-- ❌ Cannot enter (or leave via) bundles
-- ❌ Cannot be traded
-- ❌ Cannot be used as crafting ingredients
-- ❌ Cannot be fed into item-accepting blocks (composter, decorated pot, flower pot, cake)
-- ❌ Cannot be given to entities (item frames, armor stands, allays, animal feeding)
-- ❌ Cannot enter Ender Chest (blocked during Creative service)
-- ❌ Removed on death — stripped from drops list, never go to DeathChest (even if the service already ended)
-- ❌ Removed on service expiry (inventory, armor, offhand, cursor, own crafting grid, Ender Chest)
-- ❌ Removed on login whenever the player has no service
-- ❌ Cannot be sold on Market (API exposed for other plugins)
+Cannot be dropped
+Cannot be moved to ANY container (chests, shulkers, furnaces, hoppers, barrels, etc.) — covers shift-click, direct clicks, number keys, offhand swap (F) and drags
+Cannot enter (or leave via) bundles
+Cannot be traded
+Cannot be used as crafting ingredients
+Cannot be fed into item-accepting blocks (composter, decorated pot, flower pot, cake)
+Cannot be given to entities (item frames, armor stands, allays, animal feeding)
+Cannot enter Ender Chest (blocked during Creative service)
+Removed on death — stripped from drops list, never go to DeathChest (even if the service already ended)
+Removed on service expiry (inventory, armor, offhand, cursor, own crafting grid, Ender Chest)
+Removed on login whenever the player has no service
+Cannot be sold on Market (API exposed for other plugins)
 
 #### Block-level (tracked in SQLite):
-- ❌ Never drop items when broken — by anyone (untracked only once the break is final, so a protection plugin cancelling the event can't desync the tracker)
-- ❌ Cannot be moved by pistons
-- ❌ Explosions destroy them with no drops (previously they *survived* explosions untracked — mining the leftovers gave real drops)
-- ❌ Cannot be picked up by hoppers
-- ❌ Gravity blocks (sand, gravel, concrete powder) don't fall — a falling dream block would land as a REAL block
-- ❌ Don't burn, fade (ice/coral), or leaf-decay away
-- ❌ Don't spread (vines/grass), grow (trees), or accept bone meal (dream moss converting real stone) — a dream block can never *generate* real blocks
-- ❌ Can't be part of a built wither / snow golem / iron golem (free nether stars otherwise)
-- ❌ Doors, beds and double plants have BOTH halves tracked
-- ❌ Piston heads of tracked pistons are tracked while extended (breaking the head dropped a REAL piston)
-- ❌ Dream cake can't be eaten; dream pumpkins can't be sheared for real seeds
-- ❌ Tracked deco that stores items (decorated/flower pots, chiseled bookshelves, lecterns, campfires) rejects ALL items — stored real items would be destroyed on break
-- ❌ Any world-driven destruction (fluids, popped supports) drops nothing and untracks the spot
+Never drop items when broken — by anyone (untracked only once the break is final, so a protection plugin cancelling the event can't desync the tracker)
+Cannot be moved by pistons
+Explosions destroy them with no drops (previously they *survived* explosions untracked — mining the leftovers gave real drops)
+Cannot be picked up by hoppers
+Gravity blocks (sand, gravel, concrete powder) don't fall — a falling dream block would land as a REAL block
+Don't burn, fade (ice/coral), or leaf-decay away
+Don't spread (vines/grass), grow (trees), or accept bone meal (dream moss converting real stone) — a dream block can never *generate* real blocks
+Can't be part of a built wither / snow golem / iron golem (free nether stars otherwise)
+Doors, beds and double plants have BOTH halves tracked
+Piston heads of tracked pistons are tracked while extended (breaking the head dropped a REAL piston)
+Dream cake can't be eaten; dream pumpkins can't be sheared for real seeds
+Tracked deco that stores items (decorated/flower pots, chiseled bookshelves, lecterns, campfires) rejects ALL items — stored real items would be destroyed on break
+Any world-driven destruction (fluids, popped supports) drops nothing and untracks the spot
 
 #### Player-level (during active service):
-- ❌ ALL blocks broken by the player drop nothing (prevents fly+haste resource farming)
-- ✅ **Exception:** blocks that STORE items (chests, shulker boxes, furnaces, pots, lecterns, jukeboxes, campfires...) always drop normally — they aren't farmable, and suppressing them destroyed the player's own property (a shulker box broken during a service lost its entire contents)
-- ❌ Fly disabled in combat (via CombatLOG integration + built-in mob/PvP detection)
-- ❌ 60-second clean period after combat ends before fly re-enables (pause/resume can't bypass it)
-- ✅ Fall damage cancelled when fly is disabled due to combat
-- ✅ 30s of Slow Falling whenever flight is removed mid-air (expiry/cancel/pause) — the timer running out is not a death sentence
+ALL blocks broken by the player drop nothing (prevents fly+haste resource farming)
+**Exception:** blocks that STORE items (chests, shulker boxes, furnaces, pots, lecterns, jukeboxes, campfires...) always drop normally — they aren't farmable, and suppressing them destroyed the player's own property (a shulker box broken during a service lost its entire contents)
+Fly disabled in combat (via CombatLOG integration + built-in mob/PvP detection)
+60-second clean period after combat ends before fly re-enables (pause/resume can't bypass it)
+Fall damage cancelled when fly is disabled due to combat
+30s of Slow Falling whenever flight is removed mid-air (expiry/cancel/pause) — the timer running out is not a death sentence
 
 ### Excluded Blocks
 
