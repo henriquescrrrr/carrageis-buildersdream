@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
@@ -84,6 +85,14 @@ public class ServiceManager {
      * {@link pt.henrique.buildersdream.listener.CombatFlyListener#isFlyBlocked}.
      */
     private Predicate<UUID> flyBlocked = uuid -> false;
+
+    /**
+     * Invoked whenever service effects are applied (purchase, resume, join), so mobs
+     * already chasing the player can be told to stand down the moment the service
+     * (re)activates. Wired to
+     * {@link pt.henrique.buildersdream.listener.MobTargetListener#clearHostileTargets}.
+     */
+    private Consumer<Player> hostileTargetClearer = player -> {};
 
     /**
      * Constructs the ServiceManager.
@@ -152,6 +161,14 @@ public class ServiceManager {
      */
     public void setFlyBlockedCheck(Predicate<UUID> check) {
         this.flyBlocked = check;
+    }
+
+    /**
+     * Registers the hostile-target sweep run on service activation (see
+     * {@link #hostileTargetClearer}).
+     */
+    public void setHostileTargetClearer(Consumer<Player> clearer) {
+        this.hostileTargetClearer = clearer;
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -484,6 +501,10 @@ public class ServiceManager {
             player.addPotionEffect(new PotionEffect(
                     PotionEffectType.HASTE, Integer.MAX_VALUE, level, false, false, true));
         }
+        // Creative-style mob apathy: mobs that were already chasing this player when
+        // the service (re)activated keep their target until told otherwise — the
+        // target listener only sees NEW acquisitions. Sweep them here (any tier).
+        hostileTargetClearer.accept(player);
     }
 
     /**
@@ -618,8 +639,11 @@ public class ServiceManager {
         // Already holding this dream block? Top it up rather than adding a second stack.
         for (ItemStack invItem : player.getInventory().getContents()) {
             if (invItem != null && invItem.getType() == mat && isDreamItem(invItem)) {
-                if (invItem.getAmount() < max) {
-                    invItem.setAmount(max);
+                // Ceiling from the stack, not the material: since 26.1 a count above the
+                // stack's own max_stack_size makes the whole stack read as empty.
+                int stackMax = Math.max(1, invItem.getMaxStackSize());
+                if (invItem.getAmount() < stackMax) {
+                    invItem.setAmount(stackMax);
                 }
                 recentBlocks.record(uuid, mat);
                 return true;
@@ -627,6 +651,89 @@ public class ServiceManager {
         }
 
         player.getInventory().addItem(buildDreamBlock(player, mat, max));
+        recentBlocks.record(uuid, mat);
+        return true;
+    }
+
+    /**
+     * Creative-parity pick-block: puts a dream-tagged stack of the given block into the
+     * given hotbar slot and selects it, mirroring what vanilla does for creative players
+     * when the picked item isn't in the inventory.
+     * <p>
+     * Behaviour, in order:
+     * <ul>
+     *   <li>If a dream stack of this block already exists in the main inventory, that
+     *       stack is topped up and brought to the hand (selected in place if it's on the
+     *       hotbar, otherwise swapped into {@code targetSlot}) — no new item is created.</li>
+     *   <li>Otherwise a fresh dream stack is minted into {@code targetSlot}. A dream item
+     *       sitting there is simply replaced (it's an infinite copy — nothing is lost);
+     *       a REAL item (or the block-menu opener) is relocated to the first free slot
+     *       first. With no free slot, nothing is given and {@code false} is returned.</li>
+     * </ul>
+     * Applies the exact same service and material gate as {@link #giveDreamBlock} — an
+     * ACTIVE service with blocks and a legitimate, non-excluded block material — so the
+     * pick shortcut can never conjure anything the picker GUI wouldn't hand out.
+     *
+     * @param player     the player
+     * @param mat        the block material to give (the ITEM form, already mapped from
+     *                   wall/crop variants by the caller)
+     * @param targetSlot the hotbar slot (0-8) the stack should end up in
+     * @return true if a block was given / brought to the hand
+     */
+    public boolean pickDreamBlock(Player player, Material mat, int targetSlot) {
+        UUID uuid = player.getUniqueId();
+        PlayerService service = activeServices.get(uuid);
+        if (service == null || service.getState() != ServiceState.ACTIVE
+                || !service.getTier().includesBlocks()) {
+            return false;
+        }
+        if (mat == null || mat.isAir() || !mat.isBlock() || !mat.isItem()
+                || BlockCategory.isExcluded(mat)) {
+            return false; // safety: never hand out excluded / non-item materials
+        }
+        if (targetSlot < 0 || targetSlot > 8) {
+            return false; // hotbar only — the pick event guarantees 0-8, keep the guard
+        }
+
+        var inv = player.getInventory();
+        int max = Math.max(1, mat.getMaxStackSize());
+
+        // Vanilla's own slot search never matches dream items (extra components), so
+        // find an existing dream stack ourselves and bring IT to the hand instead of
+        // minting a duplicate. Same 0-35 range vanilla scans for picks.
+        for (int i = 0; i < 36; i++) {
+            ItemStack existing = inv.getItem(i);
+            if (existing == null || existing.getType() != mat || !isDreamItem(existing)) continue;
+
+            int stackMax = Math.max(1, existing.getMaxStackSize()); // see giveDreamBlock
+            if (existing.getAmount() < stackMax) {
+                existing.setAmount(stackMax); // top up, like giveDreamBlock
+            }
+            if (i < 9) {
+                inv.setHeldItemSlot(i);       // already on the hotbar — just select it
+            } else {
+                ItemStack occupant = inv.getItem(targetSlot);
+                inv.setItem(targetSlot, existing);
+                inv.setItem(i, occupant);      // swap (vanilla pickSlot behaviour)
+                inv.setHeldItemSlot(targetSlot);
+            }
+            recentBlocks.record(uuid, mat);
+            return true;
+        }
+
+        // Mint a fresh dream stack into the target slot.
+        ItemStack occupant = inv.getItem(targetSlot);
+        if (occupant != null && (!isDreamItem(occupant) || isMenuItem(occupant))) {
+            // A real item (or the menu opener) is in the way — relocate it. Plain dream
+            // blocks are overwritten instead: they're free copies, nothing is lost.
+            int free = inv.firstEmpty();
+            if (free == -1) {
+                return false; // inventory full — caller tells the player
+            }
+            inv.setItem(free, occupant);
+        }
+        inv.setItem(targetSlot, buildDreamBlock(player, mat, max));
+        inv.setHeldItemSlot(targetSlot);
         recentBlocks.record(uuid, mat);
         return true;
     }

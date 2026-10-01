@@ -21,7 +21,9 @@ BuildersDream lets players purchase a timed "creative-lite" service: building bl
 - **Purchase confirmation** — buying opens a confirm dialog first; a stray click can't spend 50k
 - **Pause system** — up to 3 manual pauses per service; disconnecting auto-pauses for free. Pausing strips the creative items (they're no longer usable while paused) and restores the block-menu opener on resume. Resuming respects an active combat fly-lock
 - **Block picker GUI** — paginated category-based block selector (12 categories, hundreds of blocks)
+- **Middle-click pick-block** — creative-parity pick-block for Creative-tier players: if the picked block isn't in the inventory, a dream copy lands in the hotbar (uses Paper's server-side `PlayerPickBlockEvent`, 1.21.4+ behaviour). Wall/crop variants resolve to their placeable item; excluded blocks are refused with an action-bar note; a real item occupying the slot is relocated, never destroyed. Toggle via `blocks.pick-block`
 - **Infinite blocks** — dream block stacks never run out while the service is active; they refill as you build (toggle via `blocks.infinite-blocks`)
+- **Hostile mobs ignore builders** — while a service is active (any tier), hostile mobs don't target the player, just like vanilla creative; existing aggro is cleared when the service activates or resumes. Mob-vs-mob targeting and pets defending their owner are untouched. Toggle via `combat.hostile-mobs-ignore-builders`
 - **Recent-blocks grid** — the 10 most-recently picked blocks appear in a centered grid on the main menu for one-click re-access
 - **Chat block search** — a search button (or `/builder search <query>`) lets players find blocks by name, just like creative mode's search bar
 - **Delete / trash slot** — a creative-style delete slot in the block picker: drop a creative item on it to delete that stack, or shift-click to clear them all
@@ -66,7 +68,7 @@ Any world-driven destruction (fluids, popped supports) drops nothing and untrack
 #### Player-level (during active service):
 ALL blocks broken by the player drop nothing (prevents fly+haste resource farming)
 **Exception:** blocks that STORE items (chests, shulker boxes, furnaces, pots, lecterns, jukeboxes, campfires...) always drop normally — they aren't farmable, and suppressing them destroyed the player's own property (a shulker box broken during a service lost its entire contents)
-Fly disabled in combat (via CombatLOG integration + built-in mob/PvP detection)
+Fly disabled in PvP combat (via CombatLOG integration + built-in detection, both directions, projectiles included). PvE hits only cut fly when `combat.mob-combat-disables-fly` is enabled (off by default — punching a mob mid-build no longer costs the flight)
 60-second clean period after combat ends before fly re-enables (pause/resume can't bypass it)
 Fall damage cancelled when fly is disabled due to combat
 30s of Slow Falling whenever flight is removed mid-air (expiry/cancel/pause) — the timer running out is not a death sentence
@@ -85,6 +87,8 @@ The block picker explicitly excludes dangerous/exploitable blocks:
 - Respawn anchors (overworld explosion griefing), budding amethyst
 - Sculk catalysts (real-XP sculk farms), bee nests (real honeycomb)
 - Infested blocks (breaking them spawns real silverfish)
+- Potent sulfur (26.2) — over lava, or under water with magma below, it becomes a geyser
+  that launches every entity above it: a free launch and grief device
 
 ---
 
@@ -122,8 +126,8 @@ All settings are in `config.yml`:
 
 - **Service tiers** — enable/disable, cost, duration, max pauses, haste level
 - **Economy** — auto-detect or force MultiBank/Vault
-- **Combat** — clean period seconds, fall damage cancellation
-- **Blocks** — suppress all drops while service active (item-storing blocks are always exempt)
+- **Combat** — clean period seconds, fall damage cancellation, whether PvE cuts fly (`mob-combat-disables-fly`, default off), hostile-mob apathy toggle (`hostile-mobs-ignore-builders`, default on)
+- **Blocks** — suppress all drops while service active (item-storing blocks are always exempt), creative-style middle-click pick-block (`pick-block`, default on)
 - **GUI** — titles, items per page
 - **Cleanup** — clean ender chest on expiry (death/join stripping is always on)
 - **Storage** — SQLite database file name

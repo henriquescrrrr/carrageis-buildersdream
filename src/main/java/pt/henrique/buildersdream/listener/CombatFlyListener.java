@@ -35,12 +35,13 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>Fly re-enables automatically after the clean period (if service still active)</li>
  * </ol>
  * <p>
- * <b>What counts as combat:</b> a hit involving a fly-service player and a mob or another
- * player — in <em>either</em> direction (the player as attacker or as victim) and including
- * projectiles such as arrows (the first hit already triggers it). This detection is done by
- * BuildersDream itself via {@link EntityDamageByEntityEvent}, so it works for <b>mobs</b> too
- * (CombatLOG only tags PvP). When CombatLOG is installed, its PvP tag is used <em>in addition</em>
- * to this, so the player is considered in combat if either source says so.
+ * <b>What counts as combat:</b> a hit involving a fly-service player and another player —
+ * in <em>either</em> direction (the player as attacker or as victim) and including
+ * projectiles such as arrows (the first hit already triggers it). Hits involving <b>mobs</b>
+ * only count when {@code combat.mob-combat-disables-fly} is enabled (off by default: PvE
+ * shouldn't cost a builder their flight). This detection is done by BuildersDream itself via
+ * {@link EntityDamageByEntityEvent}. When CombatLOG is installed, its PvP tag is used
+ * <em>in addition</em> to this, so the player is considered in combat if either source says so.
  * <p>
  * While fly is disabled by combat, fall damage is cancelled for the whole disabled window
  * (start → clean period end), so the forced descent from a high altitude never kills the player.
@@ -108,6 +109,11 @@ public class CombatFlyListener implements Listener {
     /**
      * Tags a fly-service player as in combat whenever they hit, or are hit by, a mob or
      * another player (arrows and other projectiles included). The first hit is enough.
+     * <p>
+     * PvE is opt-in: mob hits only tag when {@code combat.mob-combat-disables-fly} is
+     * enabled (default off — punching a zombie mid-build shouldn't cost ~70s of flight).
+     * PvP always tags, both directions, projectiles included; the CombatLOG PvP hook is
+     * independent of this and stays authoritative either way.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onCombatHit(EntityDamageByEntityEvent event) {
@@ -118,7 +124,8 @@ public class CombatFlyListener implements Listener {
         if (victimEntity instanceof Player victim
                 && isFlyServiceActive(victim)
                 && isCombatant(damagerSource)
-                && !damagerSource.equals(victim)) {
+                && !damagerSource.equals(victim)
+                && shouldTag(damagerSource)) {
             enterCombat(victim);
         }
 
@@ -126,9 +133,22 @@ public class CombatFlyListener implements Listener {
         if (damagerSource instanceof Player attacker
                 && isFlyServiceActive(attacker)
                 && isCombatant(victimEntity)
-                && !victimEntity.equals(attacker)) {
+                && !victimEntity.equals(attacker)
+                && shouldTag(victimEntity)) {
             enterCombat(attacker);
         }
+    }
+
+    /**
+     * PvE gate for the combat tag: when the other party in the hit is a mob, tagging
+     * requires {@code combat.mob-combat-disables-fly}. When it's a player (PvP), the
+     * hit always tags.
+     *
+     * @param otherParty the entity on the other side of the hit (victim when the
+     *                   service player attacks; resolved damager when they're hit)
+     */
+    private boolean shouldTag(Entity otherParty) {
+        return otherParty instanceof Player || config.isMobCombatDisablesFly();
     }
 
     /**

@@ -1,7 +1,7 @@
 name: BuildersDream
 version: '${version}'
 main: pt.henrique.buildersdream.BuildersDream
-api-version: "1.21"
+api-version: "26.3"
 description: Limited creative mode service — fly, haste, and building blocks for a timed duration.
 author: Henrique
 

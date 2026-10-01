@@ -4,6 +4,7 @@ import com.destroystokyo.paper.event.block.BlockDestroyEvent;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.Directional;
 import org.bukkit.event.Cancellable;
@@ -15,6 +16,7 @@ import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockFadeEvent;
 import org.bukkit.event.block.BlockFertilizeEvent;
+import org.bukkit.event.block.BlockGrowEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockSpreadEvent;
@@ -297,6 +299,27 @@ public class BlockProtectionListener implements Listener {
     }
 
     /**
+     * Natural growth that materializes a block at a NEW position: sugar cane /
+     * cactus / bamboo / kelp gaining a segment, crops maturing on farmland, cave
+     * and nether vines extending. The event only carries the position that grows,
+     * not its source — for vertical plants the source is the block below (above
+     * for hanging growth like weeping vines / pale moss), and a crop's substrate
+     * is the farmland underneath. If the growing spot or either vertical
+     * neighbour is tracked, the growth would be REAL produce coming out of a
+     * dream block — veto it. (A plain veto: nothing is destroyed, so there is
+     * nothing to untrack.)
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onGrow(BlockGrowEvent event) {
+        Block block = event.getBlock();
+        if (isTracked(block)
+                || isTracked(block.getRelative(BlockFace.DOWN))
+                || isTracked(block.getRelative(BlockFace.UP))) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
      * Withers / golems built (even partly) from tracked blocks would consume them
      * and drop very real loot — a dream wither skull plus dream soul sand would be
      * a free nether star vending machine.
@@ -317,7 +340,9 @@ public class BlockProtectionListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBuiltCreature(CreatureSpawnEvent event) {
         switch (event.getSpawnReason()) {
-            case BUILD_WITHER, BUILD_SNOWMAN, BUILD_IRONGOLEM -> { }
+            // BUILD_COPPERGOLEM (1.21.9+): carved pumpkin on a copper block — a
+            // 2-block column, covered by the base-column pattern cells below.
+            case BUILD_WITHER, BUILD_SNOWMAN, BUILD_IRONGOLEM, BUILD_COPPERGOLEM -> { }
             default -> { return; }
         }
         Block base = event.getLocation().getBlock();

@@ -35,6 +35,10 @@ item-cannot-use: "{prefix} <red>Creative items can't be used like that.</red>"
 # ─── Block Protection ───
 block-no-drops: "{prefix} <gray>Blocks don't drop items during your creative service.</gray>"
 
+# ─── Pick-Block (middle-click) ───
+pick-block-unavailable: "{prefix} <red>⊘ This block isn't available with your service.</red>"
+pick-inventory-full: "{prefix} <red>Inventory full — free up a slot to pick this block.</red>"
+
 # ─── GUI ───
 gui-menu-title: "<dark_gray>✧ Builder's Dream"
 gui-creative-buy: "<green>⚒ Buy Creative Mode"

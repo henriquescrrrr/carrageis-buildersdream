@@ -38,10 +38,13 @@ public class ConfigManager {
     private int combatCleanPeriodSeconds;
     private boolean cancelCombatFallDamage;
     private int combatTagSeconds;
+    private boolean mobCombatDisablesFly;
+    private boolean hostileMobsIgnoreBuilders;
 
     // ─── Blocks ───
     private boolean suppressAllDrops;
     private boolean infiniteBlocks;
+    private boolean pickBlockEnabled;
 
     // ─── GUI ───
     private String pickerTitle;
@@ -98,10 +101,13 @@ public class ConfigManager {
         this.combatCleanPeriodSeconds = config.getInt("combat.clean-period-seconds", 60);
         this.cancelCombatFallDamage = config.getBoolean("combat.cancel-combat-fall-damage", true);
         this.combatTagSeconds = config.getInt("combat.tag-seconds", 10);
+        this.mobCombatDisablesFly = config.getBoolean("combat.mob-combat-disables-fly", false);
+        this.hostileMobsIgnoreBuilders = config.getBoolean("combat.hostile-mobs-ignore-builders", true);
 
         // Blocks
         this.suppressAllDrops = config.getBoolean("blocks.suppress-all-drops", true);
         this.infiniteBlocks = config.getBoolean("blocks.infinite-blocks", true);
+        this.pickBlockEnabled = config.getBoolean("blocks.pick-block", true);
 
         // GUI
         this.pickerTitle = config.getString("gui.picker-title", "<dark_gray>✧ Builder's Blocks");
@@ -184,8 +190,11 @@ public class ConfigManager {
     public int getCombatCleanPeriodSeconds()     { return combatCleanPeriodSeconds; }
     public boolean isCancelCombatFallDamage()    { return cancelCombatFallDamage; }
     public int getCombatTagSeconds()             { return combatTagSeconds; }
+    public boolean isMobCombatDisablesFly()      { return mobCombatDisablesFly; }
+    public boolean isHostileMobsIgnoreBuilders() { return hostileMobsIgnoreBuilders; }
     public boolean isSuppressAllDrops()          { return suppressAllDrops; }
     public boolean isInfiniteBlocks()            { return infiniteBlocks; }
+    public boolean isPickBlockEnabled()          { return pickBlockEnabled; }
     public String getPickerTitle()               { return pickerTitle; }
     public String getMenuTitle()                 { return menuTitle; }
     public int getItemsPerPage()                 { return itemsPerPage; }

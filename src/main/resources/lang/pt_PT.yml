@@ -35,6 +35,10 @@ item-cannot-use: "{prefix} <red>Não podes usar itens criativos dessa forma.</re
 # ─── Proteção de Blocos ───
 block-no-drops: "{prefix} <gray>Blocos não largam itens durante o teu serviço criativo.</gray>"
 
+# ─── Pick-Block (botão do meio) ───
+pick-block-unavailable: "{prefix} <red>⊘ Este bloco não está disponível no teu serviço.</red>"
+pick-inventory-full: "{prefix} <red>Inventário cheio — liberta um espaço para tirares este bloco.</red>"
+
 # ─── GUI ───
 gui-menu-title: "<dark_gray>✧ Builder's Dream"
 gui-creative-buy: "<green>⚒ Comprar Modo Criativo"

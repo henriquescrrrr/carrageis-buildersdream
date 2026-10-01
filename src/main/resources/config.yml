@@ -46,6 +46,16 @@ combat:
   # detects combat itself (combat with MOBS, and as a fail-safe for PvP). Each new hit
   # refreshes this. Used in addition to CombatLOG's own PvP tag when CombatLOG is present.
   tag-seconds: 10
+  # Whether fighting MOBS (PvE) cuts fly the way PvP does. Default false: punching a
+  # zombie mid-build no longer costs ~70 seconds of flight (tag + clean period).
+  # PvP — player vs player, either direction, projectiles included — ALWAYS cuts fly,
+  # regardless of this setting.
+  mob-combat-disables-fly: false
+  # While a service is ACTIVE (any tier), hostile mobs stop targeting the builder,
+  # just like vanilla creative mode. Existing aggro within ~32 blocks is also cleared
+  # whenever a service activates or resumes. Mob-vs-mob targeting and pets defending
+  # their owner are untouched.
+  hostile-mobs-ignore-builders: true
 
 # ─── Block Settings ───
 blocks:
@@ -59,6 +69,11 @@ blocks:
   # to a full stack as you build. When false, the picker hands out a single stack
   # that depletes normally.
   infinite-blocks: true
+  # Creative-style middle-click pick-block for players with an ACTIVE Creative service:
+  # if the picked block isn't in the inventory, a dream copy lands in the hotbar
+  # (same exclusion list as the picker — ores, containers, TNT... are never handed out).
+  # Players without a blocks service keep untouched vanilla behaviour.
+  pick-block: true
 
 # ─── GUI Settings ───
 gui:

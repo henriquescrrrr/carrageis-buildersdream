@@ -35,6 +35,10 @@ item-cannot-use: "{prefix} <red>Les objets créatifs ne peuvent pas être utilis
 # ─── Protection des Blocs ───
 block-no-drops: "{prefix} <gray>Les blocs ne donnent rien pendant ton service créatif.</gray>"
 
+# ─── Pick-Block (clic molette) ───
+pick-block-unavailable: "{prefix} <red>⊘ Ce bloc n'est pas disponible avec ton service.</red>"
+pick-inventory-full: "{prefix} <red>Inventaire plein — libère un emplacement pour prendre ce bloc.</red>"
+
 # ─── GUI ───
 gui-menu-title: "<dark_gray>✧ Builder's Dream"
 gui-creative-buy: "<green>⚒ Acheter Mode Créatif"

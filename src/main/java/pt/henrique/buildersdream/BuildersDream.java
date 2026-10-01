@@ -137,6 +137,16 @@ public class BuildersDream extends JavaPlugin {
         // Resume/purchase must respect an active combat fly-lock
         serviceManager.setFlyBlockedCheck(combatFlyListener::isFlyBlocked);
 
+        // Hostile mobs ignore builders (creative-style mob apathy)
+        MobTargetListener mobTargetListener = new MobTargetListener(serviceManager, configManager);
+        getServer().getPluginManager().registerEvents(mobTargetListener, this);
+        // Activation/resume must also drop aggro that mobs already hold
+        serviceManager.setHostileTargetClearer(mobTargetListener::clearHostileTargets);
+
+        // Creative-parity middle-click pick-block
+        getServer().getPluginManager().registerEvents(
+                new PickBlockListener(serviceManager, configManager, langManager), this);
+
         // Service lifecycle (join/quit handling)
         getServer().getPluginManager().registerEvents(
                 new ServiceLifecycleListener(this, serviceManager, langManager), this);

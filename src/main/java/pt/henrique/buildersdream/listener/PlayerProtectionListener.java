@@ -58,6 +58,9 @@ public class PlayerProtectionListener implements Listener {
     private final Map<UUID, Long> noDropMessageCooldown = new ConcurrentHashMap<>();
     private static final long MESSAGE_COOLDOWN_MS = 5000; // 5 seconds
 
+    /** Bukkit PlayerInventory index of the off-hand slot (0-35 storage, 36-39 armor, 40 off-hand). */
+    private static final int OFFHAND_SLOT = 40;
+
     public PlayerProtectionListener(BuildersDream plugin, ServiceManager serviceManager, ConfigManager config,
                                     LangManager lang, BlockTracker blockTracker, NamespacedKey dreamItemKey,
                                     PlayerSettingsHook settingsHook) {
@@ -112,7 +115,7 @@ public class PlayerProtectionListener implements Listener {
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDreamPlaceGuard(BlockPlaceEvent event) {
-        if (!isDreamItem(event.getItemInHand())) return;
+        if (!isDreamItem(placingStack(event))) return;
 
         PlayerService service = serviceManager.getService(event.getPlayer().getUniqueId());
         if (service == null
@@ -135,7 +138,7 @@ public class PlayerProtectionListener implements Listener {
         if (service != null
                 && service.getTier() == ServiceTier.CREATIVE
                 && service.getState() == ServiceState.ACTIVE
-                && isDreamItem(event.getItemInHand())) {
+                && isDreamItem(placingStack(event))) {
 
             Block block = event.getBlock();
             // Doors, beds and double plants place TWO blocks in one event. Track every
@@ -165,25 +168,57 @@ public class PlayerProtectionListener implements Listener {
 
             // Infinite blocks: refill the placed stack back to full next tick (after the
             // vanilla decrement). Capture the exact slot now so a hotbar switch in the
-            // meantime can't refill the wrong slot.
+            // meantime can't refill the wrong slot, and snapshot the placed stack so a
+            // fully-consumed slot (placing the last unit) can be restored instead of
+            // silently vanishing. Also top the OTHER hand's dream stack back up, so
+            // stacks that depleted while no refill covered them heal on the next place.
             if (config.isInfiniteBlocks()) {
-                final int slot = event.getHand() == EquipmentSlot.OFF_HAND
-                        ? 40                                   // offhand slot index
-                        : player.getInventory().getHeldItemSlot();
-                plugin.getServer().getScheduler().runTask(plugin, () -> refillSlot(player, slot));
+                final boolean offHand = event.getHand() == EquipmentSlot.OFF_HAND;
+                final int slot = offHand ? OFFHAND_SLOT : player.getInventory().getHeldItemSlot();
+                final int otherHandSlot = offHand ? player.getInventory().getHeldItemSlot() : OFFHAND_SLOT;
+                final ItemStack snapshot = placingStack(event).clone();
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    refillSlot(player, slot, snapshot);
+                    refillSlot(player, otherHandSlot, null); // top-up only, never restores
+                });
             }
         }
     }
 
     /**
      * Tops a dream-block stack at the given inventory slot back up to a full stack,
-     * so building never depletes it. No-op if the slot no longer holds a dream item.
+     * so building never depletes it. No-op if the slot no longer holds a dream item —
+     * except when the slot is now EMPTY and a snapshot of the placed stack was given:
+     * placing the very last unit consumes the whole stack, so the old top-up found
+     * nothing and the "infinite" stack was permanently lost. In that case the
+     * snapshot is restored at full size.
      */
-    private void refillSlot(Player player, int slot) {
+    private void refillSlot(Player player, int slot, ItemStack restore) {
         if (!player.isOnline()) return;
+        // Re-check the service on the refill tick: a pause/expiry between the place
+        // and this task must not top up (or resurrect) dream items that the service
+        // cleanup has just removed.
+        PlayerService service = serviceManager.getService(player.getUniqueId());
+        if (service == null
+                || service.getState() != ServiceState.ACTIVE
+                || service.getTier() != ServiceTier.CREATIVE) {
+            return;
+        }
         ItemStack item = player.getInventory().getItem(slot);
-        if (!isDreamItem(item)) return;
-        int max = Math.max(1, item.getType().getMaxStackSize());
+        if (item == null || item.getType().isAir()) {
+            if (restore != null && isDreamItem(restore) && !serviceManager.isMenuItem(restore)) {
+                ItemStack refill = restore.clone();
+                // Since 26.1 a stack whose count exceeds its own max_stack_size is treated
+                // as empty, so the ceiling has to come from the stack (which may carry a
+                // lowered max_stack_size component) and not from the material default.
+                refill.setAmount(Math.max(1, refill.getMaxStackSize()));
+                player.getInventory().setItem(slot, refill);
+            }
+            return;
+        }
+        // The block-menu opener is dream-tagged too — never inflate it into a stack.
+        if (!isDreamItem(item) || serviceManager.isMenuItem(item)) return;
+        int max = Math.max(1, item.getMaxStackSize());
         if (item.getAmount() < max) {
             item.setAmount(max);
         }
@@ -192,6 +227,25 @@ public class PlayerProtectionListener implements Listener {
     // ──────────────────────────────────────────────────────────────
     // Utility
     // ──────────────────────────────────────────────────────────────
+
+    /**
+     * Resolves the stack the player is actually placing from, via the event's hand.
+     * <p>
+     * Verified against the Paper 1.21.11 server internals: {@code getItemInHand()}
+     * is captured per-hand at fire time ({@code CraftEventFactory.callBlockPlaceEvent}
+     * reads {@code getInventory().getItem(CraftEquipmentSlot.getHand(hand))}, with the
+     * pre-place count restored while the event runs), so this normally equals
+     * {@code event.getItemInHand()}. Reading the live inventory by hand keeps the
+     * guard / tracking / refill trio on a single source of truth even if another
+     * plugin swaps the event's stack, or a server build regresses the historical
+     * "off-hand place reports the main-hand item" bug (Paper #2997 family) — a miss
+     * here would leave the placed dream block untracked, i.e. a mineable dupe.
+     */
+    private ItemStack placingStack(BlockPlaceEvent event) {
+        return event.getHand() == EquipmentSlot.OFF_HAND
+                ? event.getPlayer().getInventory().getItemInOffHand()
+                : event.getPlayer().getInventory().getItemInMainHand();
+    }
 
     private boolean isDreamItem(ItemStack item) {
         if (item == null || !item.hasItemMeta()) return false;
