@@ -10,7 +10,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.3.build.140-beta")
+    compileOnly("io.papermc.paper:paper-api:26.4.build.71-alpha")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1")
 }
 
@@ -20,7 +20,7 @@ java {
 
 tasks {
     runServer {
-        minecraftVersion("26.3")
+        minecraftVersion("26.4")
         jvmArgs("-Xms2G", "-Xmx2G")
     }
 

@@ -30,7 +30,9 @@ import pt.henrique.buildersdream.BuildersDream;
 import pt.henrique.buildersdream.manager.BlockTracker;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -72,7 +74,7 @@ public class BlockProtectionListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
-        if (isTracked(event.getBlock())) {
+        if (isTracked(event.getBlock()) || formedByTrackedBlueIce(event.getBlock())) {
             event.setDropItems(false);
             event.setExpToDrop(0);
         }
@@ -89,6 +91,7 @@ public class BlockProtectionListener implements Listener {
         Block block = event.getBlock();
         if (isTracked(block)) {
             untrack(block);
+            revertBrittleIceAround(block);
         }
     }
 
@@ -99,7 +102,7 @@ public class BlockProtectionListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPistonExtend(BlockPistonExtendEvent event) {
         for (Block block : event.getBlocks()) {
-            if (isTracked(block)) {
+            if (isTracked(block) || formedByTrackedBlueIce(block)) {
                 event.setCancelled(true);
                 return;
             }
@@ -109,7 +112,7 @@ public class BlockProtectionListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPistonRetract(BlockPistonRetractEvent event) {
         for (Block block : event.getBlocks()) {
-            if (isTracked(block)) {
+            if (isTracked(block) || formedByTrackedBlueIce(block)) {
                 event.setCancelled(true);
                 return;
             }
@@ -222,6 +225,7 @@ public class BlockProtectionListener implements Listener {
         Block block = event.getBlock();
         if (isTracked(block)) {
             untrack(block);
+            revertBrittleIceAround(block);
         }
     }
 
@@ -275,9 +279,24 @@ public class BlockProtectionListener implements Listener {
     /** Spreading (dream vines growing real vines, grass creeping...) from a tracked source. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSpread(BlockSpreadEvent event) {
-        if (isTracked(event.getSource())) {
+        if (isTracked(event.getSource()) || hangsFromTracked(event.getSource())) {
             event.setCancelled(true);
         }
+    }
+
+    /**
+     * True for an icicle whose column, or the block it hangs from, is tracked. Icicles
+     * (26.4) grow only under packed ice, and the event names the old tip as the source,
+     * so a real icicle under dream packed ice would keep producing real icicles.
+     */
+    private boolean hangsFromTracked(Block source) {
+        if (source.getType() != Material.ICICLE) return false;
+        Block above = source;
+        do {
+            above = above.getRelative(BlockFace.UP);
+            if (isTracked(above)) return true;
+        } while (above.getType() == Material.ICICLE);
+        return false;
     }
 
     /** Trees/huge fungi growing out of a tracked block would be made of real logs. */
@@ -367,6 +386,52 @@ public class BlockProtectionListener implements Listener {
     private boolean isTracked(Block block) {
         return blockTracker.isTracked(block.getWorld().getName(),
                 block.getX(), block.getY(), block.getZ());
+    }
+
+    /** Brittle ice waiting for the next tick to turn back into water; it stays protected meanwhile. */
+    private final Set<Block> pendingWater = new HashSet<>();
+
+    private static final BlockFace[] FACES = {
+            BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST, BlockFace.UP, BlockFace.DOWN};
+
+    /**
+     * Water next to blue ice turns into brittle ice (26.4) with no Bukkit event, so dream
+     * blue ice would make real brittle ice from a water bucket, again and again. Brittle
+     * ice touching tracked blue ice gives no drop and cannot be pushed away.
+     */
+    private boolean formedByTrackedBlueIce(Block block) {
+        if (block.getType() != Material.BRITTLE_ICE) return false;
+        if (pendingWater.contains(block)) return true;
+        for (BlockFace face : FACES) {
+            Block next = block.getRelative(face);
+            if (next.getType() == Material.BLUE_ICE && isTracked(next)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * When dream blue ice goes, the brittle ice it made turns back into the water it came
+     * from, so it cannot be mined once nothing tracked touches it. Runs a tick later: while
+     * the blue ice is still there, the water would freeze again at once.
+     */
+    private void revertBrittleIceAround(Block removed) {
+        if (removed.getType() != Material.BLUE_ICE) return;
+        List<Block> brittle = new ArrayList<>();
+        for (BlockFace face : FACES) {
+            Block next = removed.getRelative(face);
+            if (next.getType() == Material.BRITTLE_ICE && !isTracked(next)) brittle.add(next);
+        }
+        if (brittle.isEmpty()) return;
+        pendingWater.addAll(brittle);
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            for (Block block : brittle) {
+                pendingWater.remove(block);
+                if (block.getType() == Material.BRITTLE_ICE && !isTracked(block)
+                        && !formedByTrackedBlueIce(block)) {
+                    block.setType(Material.WATER);
+                }
+            }
+        });
     }
 
     private void untrack(Block block) {

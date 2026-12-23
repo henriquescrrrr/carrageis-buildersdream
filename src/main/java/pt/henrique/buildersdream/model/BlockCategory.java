@@ -264,9 +264,13 @@ public enum BlockCategory {
                     Material.POLISHED_DEEPSLATE, Material.DEEPSLATE_BRICKS,
                     Material.DEEPSLATE_TILES, Material.CHISELED_DEEPSLATE,
                     Material.CRACKED_DEEPSLATE_BRICKS, Material.CRACKED_DEEPSLATE_TILES,
+                    // 26.4 ancient city block, no slab, stairs or wall of its own
+                    Material.CHISELED_SOULSHALE,
                     Material.TUFF, Material.POLISHED_TUFF, Material.TUFF_BRICKS,
                     Material.CHISELED_TUFF, Material.CHISELED_TUFF_BRICKS,
-                    Material.CALCITE, Material.DRIPSTONE_BLOCK, Material.POINTED_DRIPSTONE,
+                    Material.CALCITE, Material.CALCITE_PILLAR,
+                    Material.POLISHED_CALCITE, Material.POLISHED_CALCITE_BRICKS,
+                    Material.DRIPSTONE_BLOCK, Material.POINTED_DRIPSTONE,
                     // 26.2 stone families. Same shape as tuff and deepslate above:
                     // base / polished / bricks / chiseled, all pickaxe-mined and
                     // self-dropping. Slabs, stairs and walls arrive through
@@ -309,8 +313,12 @@ public enum BlockCategory {
                     Material.CLAY, Material.MUD, Material.PACKED_MUD, Material.MUDDY_MANGROVE_ROOTS,
                     Material.MOSS_BLOCK, Material.MOSS_CARPET,
                     Material.SCULK, Material.SCULK_CATALYST, Material.SCULK_VEIN,
-                    Material.SNOW_BLOCK, Material.SNOW, Material.POWDER_SNOW_BUCKET,
-                    Material.ICE, Material.PACKED_ICE, Material.BLUE_ICE,
+                    Material.SNOW_BLOCK, Material.SNOW_BRICKS, Material.SNOW, Material.POWDER_SNOW_BUCKET,
+                    // Brittle ice cracks through EntityChangeBlock/BlockFade and icicles fall
+                    // through EntityChangeBlock, all vetoed for tracked blocks
+                    Material.ICE, Material.BRITTLE_ICE, Material.PACKED_ICE,
+                    Material.PACKED_ICE_BRICKS, Material.CHISELED_PACKED_ICE, Material.BLUE_ICE,
+                    Material.ICICLE, Material.ICE_CRYSTAL,
                     Material.HAY_BLOCK, Material.MELON, Material.PUMPKIN,
                     Material.BAMBOO_BLOCK, Material.STRIPPED_BAMBOO_BLOCK, Material.BAMBOO_MOSAIC,
                     Material.OAK_LEAVES, Material.SPRUCE_LEAVES, Material.BIRCH_LEAVES,
@@ -370,6 +378,7 @@ public enum BlockCategory {
                     Material.DEAD_HORN_CORAL_FAN
             );
             case DECORATION -> listOf(
+                    Material.STRAW_BED,
                     Material.LANTERN, Material.SOUL_LANTERN,
                     Material.COPPER_LANTERN, Material.EXPOSED_COPPER_LANTERN,
                     Material.WEATHERED_COPPER_LANTERN, Material.OXIDIZED_COPPER_LANTERN,
